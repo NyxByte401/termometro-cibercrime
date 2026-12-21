@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Termômetro do Cibercrime — RJ</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --card: #151519;
+      --border: #2c2c34;
+      --accent: #e11d74;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Courier New", Courier, monospace;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    header {
+      border: 2px solid var(--text);
+      background: var(--card);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 6px 6px 0 var(--accent);
+    }
+
+    header h1 { font-size: 1.8rem; text-transform: uppercase; letter-spacing: 1px; }
+    header p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
+
+    .aviso {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px dashed var(--accent);
+      color: #fbcfe8;
+      font-size: 0.85rem;
+      background: rgba(225, 29, 116, 0.1);
+    }
+
+    .termometro-box {
+      background: var(--card);
+      border: 2px solid var(--text);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .termometro-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .termometro-titulo { font-size: 1rem; text-transform: uppercase; font-weight: bold; }
+    .termometro-status { font-size: 0.95rem; font-weight: bold; color: var(--accent); }
+
+    .termometro-trilha {
+      width: 100%;
+      height: 24px;
+      background: #23232a;
+      border: 2px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .termometro-barra {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 45%, #f97316 70%, #e11d74 100%);
+      transition: width 0.4s ease;
+    }
+
+    .termometro-escala {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .sazonalidade-info {
+      background: var(--card);
+      border: 2px solid var(--border);
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+    }
+
+    .sazonalidade-info h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .sazonalidade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .saz-card {
+      border: 1px solid var(--border);
+      padding: 10px;
+      background: #101014;
+    }
+
+    .saz-card strong { display: block; color: var(--text); margin-bottom: 4px; }
+    .saz-card span { color: var(--muted); font-size: 0.82rem; }
+
+    .filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    select, button {
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    select:focus, button:hover { border-color: var(--accent); outline: none; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      padding: 18px;
+    }
+
+    .kpi-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    .kpi-valor { font-size: 1.6rem; font-weight: bold; margin-top: 6px; color: var(--text); }
+    .kpi-valor.destaque { color: var(--accent); }
+
+    .grid-graficos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .chart-box {
+      background: var(--card);
+      border: 2px solid var(--border);
+      padding: 18px;
+    }
+
+    .chart-box h2 {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .chart-full { grid-column: 1 / -1; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .erro-box {
+      border: 2px solid #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Termômetro do Cibercrime — RJ</h1>
+      <p>Painel interativo de monitoramento e conscientização sobre golpes digitais, sazonalidade e recorte socioeconômico no Estado do Rio de Janeiro.</p>
+      <div class="aviso" id="aviso-etico">Carregando metadados da base...</div>
+    </header>
+
+    <div class="erro-box" id="erro-box"></div>
+
+    <section class="termometro-box">
+      <div class="termometro-topo">
+        <span class="termometro-titulo">Termômetro de Pressão Digital (recorte atual)</span>
+        <span class="termometro-status" id="termometro-status">CALCULANDO...</span>
+      </div>
+      <div class="termometro-trilha">
+        <div class="termometro-barra" id="termometro-barra"></div>
+      </div>
+      <div class="termometro-escala">
+        <span>0% — Baixo</span>
+        <span>25% — Moderado</span>
+        <span>55% — Alto</span>
+        <span>80%+ — Crítico (Sazonal)</span>
+      </div>
+    </section>
+
+    <section class="sazonalidade-info">
+      <h2>Entendendo os Golpes Sazonais, Contínuos e de Vulnerabilidade</h2>
+      <p>O modelo simula o comportamento do cibercrime ao longo do ano: picos sazonais ligados a datas de grande movimentação financeira, um patamar estável de golpes contínuos entre abril e outubro e o impacto desproporcional em perfis vulneráveis (como a falsa ONG cobrando taxa para cesta básica).</p>
+      <div class="sazonalidade-grid">
+        <div class="saz-card">
+          <strong>Jan – Fev: IPVA e IPTU</strong>
+          <span>Boletos e guias falsas com supostos descontos para pagamento à vista.</span>
+        </div>
+        <div class="saz-card">
+          <strong>Fev – Mar: Carnaval</strong>
+          <span>Golpes de ingressos, blocos, pacotes de viagem e aproximação/Pix.</span>
+        </div>
+        <div class="saz-card">
+          <strong>Abr – Out: Patamar Estável</strong>
+          <span>Predomínio de golpes contínuos: Pix, Phishing, WhatsApp, Falsa Central e Falsa ONG.</span>
+        </div>
+        <div class="saz-card">
+          <strong>Nov – Dez: Black Friday e Natal</strong>
+          <span>Pico anual com lojas falsas, promoções irreais e falsas doações/cestas básicas.</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="filtros">
+      <select id="filtro-municipio">
+        <option value="TODOS">Todos os municípios</option>
+      </select>
+      <select id="filtro-categoria">
+        <option value="TODAS">Todas as categorias</option>
+      </select>
+      <select id="filtro-contexto">
+        <option value="TODOS">Todos os contextos</option>
+      </select>
+      <select id="filtro-renda">
+        <option value="TODAS">Todas as classes de renda</option>
+      </select>
+      <select id="filtro-bairro">
+        <option value="TODOS">Todos os tipos de bairro</option>
+      </select>
+      <button id="btn-limpar">Limpar filtros</button>
+    </div>
+
+    <section class="kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">Registros filtrados</div>
+        <div class="kpi-valor" id="kpi-total">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Prejuízo estimado</div>
+        <div class="kpi-valor destaque" id="kpi-prejuizo">R$ 0,00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Subnotificação (não denunciados)</div>
+        <div class="kpi-valor" id="kpi-subnotificacao">0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Prejuízo médio / caso</div>
+        <div class="kpi-valor" id="kpi-medio">R$ 0,00</div>
+      </div>
+    </section>
+
+    <section class="grid-graficos">
+      <div class="chart-box chart-full">
+        <h2>Evolução mensal de registros (com picos sazonais)</h2>
+        <canvas id="grafico-mensal" height="90"></canvas>
+      </div>
+      <div class="chart-box">
+        <h2>Ocorrências por categoria</h2>
+        <canvas id="grafico-categorias"></canvas>
+      </div>
+      <div class="chart-box">
+        <h2>Canais mais utilizados</h2>
+        <canvas id="grafico-canais"></canvas>
+      </div>
+      <div class="chart-box chart-full">
+        <h2>Ocorrências por recorte socioeconômico (Classe A à Extrema Pobreza)</h2>
+        <canvas id="grafico-renda" height="80"></canvas>
+      </div>
+    </section>
+
+    <footer>
+      Hackathon de Natal 2026 — Papo de Dev RJ | Tema: Segurança Pública | Dados 100% sintéticos para fins educacionais e de demonstração.
+    </footer>
+  </div>
+
+  <script>
+    let todasOcorrencias = [];
+    let chartMensal, chartCategorias, chartCanais, chartRenda;
+
+    const ordemRenda = [
+      "Classe A (Alta)",
+      "Classe B (Média Alta)",
+      "Classe C (Média)",
+      "Classe D (Média Baixa)",
+      "Classe E / Extrema Pobreza",
+    ];
+
+    const todosMeses = [
+      "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06",
+      "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"
+    ];
+
+    const formatarBRL = (valor) =>
+      valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    async function carregarDados() {
+      try {
+        const resp = await fetch("../data/ocorrencias_sinteticas_rj.json");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+
+        document.getElementById("aviso-etico").textContent =
+          `${json.aviso_etico} (Base gerada em: ${json.gerado_em} | Total: ${json.total_registros} registros)`;
+
+        todasOcorrencias = json.ocorrencias || [];
+        popularFiltros();
+        atualizarDashboard();
+      } catch (err) {
+        const erroBox = document.getElementById("erro-box");
+        erroBox.style.display = "block";
+        erroBox.innerHTML =
+          `<strong>Não foi possível carregar o JSON.</strong> Abra o projeto por um servidor local (ex.: <code>python -m http.server 8000</code> na raiz do projeto e acesse <code>http://localhost:8000/web/</code>). Detalhe: ${err.message}`;
+      }
+    }
+
+    function popularFiltros() {
+      const selectMun = document.getElementById("filtro-municipio");
+      const selectCat = document.getElementById("filtro-categoria");
+      const selectCtx = document.getElementById("filtro-contexto");
+      const selectRenda = document.getElementById("filtro-renda");
+      const selectBairro = document.getElementById("filtro-bairro");
+
+      [...new Set(todasOcorrencias.map((o) => o.municipio))].sort().forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m; opt.textContent = m; selectMun.appendChild(opt);
+      });
+
+      [...new Set(todasOcorrencias.map((o) => o.categoria))].sort().forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c; opt.textContent = c; selectCat.appendChild(opt);
+      });
+
+      [...new Set(todasOcorrencias.map((o) => o.contexto_sazonal))].sort().forEach((ctx) => {
+        const opt = document.createElement("option");
+        opt.value = ctx; opt.textContent = ctx; selectCtx.appendChild(opt);
+      });
+
+      ordemRenda.forEach((r) => {
+        const opt = document.createElement("option");
+        opt.value = r; opt.textContent = r; selectRenda.appendChild(opt);
+      });
+
+      [...new Set(todasOcorrencias.map((o) => o.tipo_bairro))].sort().forEach((b) => {
+        const opt = document.createElement("option");
+        opt.value = b; opt.textContent = b; selectBairro.appendChild(opt);
+      });
+    }
+
+    function agruparContagem(lista, chave) {
+      return lista.reduce((acc, item) => {
+        acc[item[chave]] = (acc[item[chave]] || 0) + 1;
+        return acc;
+      }, {});
+    }
+
+    function atualizarTermometro(filtradas) {
+      const barra = document.getElementById("termometro-barra");
+      const status = document.getElementById("termometro-status");
+
+      if (filtradas.length === 0) {
+        barra.style.width = "0%";
+        status.textContent = "SEM DADOS — 0%";
+        return;
+      }
+
+      const sazonais = filtradas.filter((o) => o.contexto_sazonal !== "Contínuo").length;
+      const pctSazonal = (sazonais / filtradas.length) * 100;
+      const pctVolume = Math.min(100, (filtradas.length / todasOcorrencias.length) * 100);
+      const indice = Math.min(100, Math.round(pctSazonal * 0.7 + pctVolume * 0.3));
+
+      barra.style.width = `${indice}%`;
+
+      let nivel = "BAIXO";
+      if (indice >= 75) nivel = "CRÍTICO (PICO SAZONAL)";
+      else if (indice >= 50) nivel = "ALTO";
+      else if (indice >= 25) nivel = "MODERADO";
+
+      status.textContent = `${nivel} — ${indice}°C (${pctSazonal.toFixed(1)}% sazonais/vulneráveis)`;
+    }
+
+    function atualizarDashboard() {
+      const mun = document.getElementById("filtro-municipio").value;
+      const cat = document.getElementById("filtro-categoria").value;
+      const ctx = document.getElementById("filtro-contexto").value;
+      const renda = document.getElementById("filtro-renda").value;
+      const bairro = document.getElementById("filtro-bairro").value;
+
+      const filtradas = todasOcorrencias.filter((o) => {
+        const okMun = mun === "TODOS" || o.municipio === mun;
+        const okCat = cat === "TODAS" || o.categoria === cat;
+        const okCtx = ctx === "TODOS" || o.contexto_sazonal === ctx;
+        const okRenda = renda === "TODAS" || o.faixa_renda === renda;
+        const okBairro = bairro === "TODOS" || o.tipo_bairro === bairro;
+        return okMun && okCat && okCtx && okRenda && okBairro;
+      });
+
+      const total = filtradas.length;
+      const prejuizoTotal = filtradas.reduce((s, o) => s + o.prejuizo_estimado_brl, 0);
+      const naoDenunciados = filtradas.filter((o) => !o.denunciado).length;
+      const pctSub = total > 0 ? ((naoDenunciados / total) * 100).toFixed(1) : "0.0";
+      const medio = total > 0 ? prejuizoTotal / total : 0;
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-prejuizo").textContent = formatarBRL(prejuizoTotal);
+      document.getElementById("kpi-subnotificacao").textContent = `${pctSub}%`;
+      document.getElementById("kpi-medio").textContent = formatarBRL(medio);
+
+      atualizarTermometro(filtradas);
+      renderizarGraficos(filtradas);
+    }
+
+    function renderizarGraficos(lista) {
+      const porMes = agruparContagem(lista, "mes");
+      const porCat = agruparContagem(lista, "categoria");
+      const catOrdenadas = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
+      const porCanal = agruparContagem(lista, "canal");
+      const canaisOrdenados = Object.entries(porCanal).sort((a, b) => b[1] - a[1]);
+      const porRenda = agruparContagem(lista, "faixa_renda");
+
+      if (chartMensal) chartMensal.destroy();
+      if (chartCategorias) chartCategorias.destroy();
+      if (chartCanais) chartCanais.destroy();
+      if (chartRenda) chartRenda.destroy();
+
+      chartMensal = new Chart(document.getElementById("grafico-mensal"), {
+        type: "line",
+        data: {
+          labels: todosMeses,
+          datasets: [{
+            label: "Ocorrências",
+            data: todosMeses.map((m) => porMes[m] || 0),
+            borderColor: "#e11d74",
+            backgroundColor: "rgba(225, 29, 116, 0.15)",
+            fill: true,
+            tension: 0.2,
+          }],
+        },
+        options: {
+          plugins: { legend: { labels: { color: "#f4f4f5" } } },
+          scales: {
+            x: { ticks: { color: "#a1a1aa" }, grid: { color: "#2c2c34" } },
+            y: { ticks: { color: "#a1a1aa" }, grid: { color: "#2c2c34" } },
+          },
+        },
+      });
+
+      chartCategorias = new Chart(document.getElementById("grafico-categorias"), {
+        type: "bar",
+        data: {
+          labels: catOrdenadas.map((c) => c[0]),
+          datasets: [{
+            label: "Registros",
+            data: catOrdenadas.map((c) => c[1]),
+            backgroundColor: "#e11d74",
+          }],
+        },
+        options: {
+          indexAxis: "y",
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#a1a1aa" }, grid: { color: "#2c2c34" } },
+            y: { ticks: { color: "#f4f4f5" }, grid: { display: false } },
+          },
+        },
+      });
+
+      chartCanais = new Chart(document.getElementById("grafico-canais"), {
+        type: "doughnut",
+        data: {
+          labels: canaisOrdenados.map((c) => c[0]),
+          datasets: [{
+            data: canaisOrdenados.map((c) => c[1]),
+            backgroundColor: ["#e11d74", "#9333ea", "#3b82f6", "#10b981", "#f59e0b", "#71717a"],
+            borderColor: "#151519",
+            borderWidth: 2,
+          }],
+        },
+        options: {
+          plugins: { legend: { position: "bottom", labels: { color: "#f4f4f5" } } },
+        },
+      });
+
+      chartRenda = new Chart(document.getElementById("grafico-renda"), {
+        type: "bar",
+        data: {
+          labels: ordemRenda,
+          datasets: [{
+            label: "Ocorrências",
+            data: ordemRenda.map((r) => porRenda[r] || 0),
+            backgroundColor: ["#9333ea", "#3b82f6", "#10b981", "#f59e0b", "#e11d74"],
+          }],
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#f4f4f5" }, grid: { display: false } },
+            y: { ticks: { color: "#a1a1aa" }, grid: { color: "#2c2c34" } },
+          },
+        },
+      });
+    }
+
+    document.getElementById("filtro-municipio").addEventListener("change", atualizarDashboard);
+    document.getElementById("filtro-categoria").addEventListener("change", atualizarDashboard);
+    document.getElementById("filtro-contexto").addEventListener("change", atualizarDashboard);
+    document.getElementById("filtro-renda").addEventListener("change", atualizarDashboard);
+    document.getElementById("filtro-bairro").addEventListener("change", atualizarDashboard);
+    document.getElementById("btn-limpar").addEventListener("click", () => {
+      document.getElementById("filtro-municipio").value = "TODOS";
+      document.getElementById("filtro-categoria").value = "TODAS";
+      document.getElementById("filtro-contexto").value = "TODOS";
+      document.getElementById("filtro-renda").value = "TODAS";
+      document.getElementById("filtro-bairro").value = "TODOS";
+      atualizarDashboard();
+    });
+
+    carregarDados();
+  </script>
+</body>
+</html>
