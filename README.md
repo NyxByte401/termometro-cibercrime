@@ -5,7 +5,7 @@
 **Participante:** Loren Nunes de Sousa  
 **Área de atuação:** Engenharia de Software / Operações e Infraestrutura de TI  
 **Formato da entrega:** Aplicação web / Dashboard interativo com gerador de dados sintéticos em Python  
-**Pitch:** [Cole o link do vídeo de até 1min30 ou escreva "Descritivo completo com prints em docs/perguntas-projeto.md"]  
+**Pitch:** Descritivo completo com prints em docs/perguntas-projeto.md
 **Perfil para divulgação em caso de premiação:** https://www.instagram.com/theitgirl.lo/  
 
 ## Sobre o projeto
@@ -19,11 +19,11 @@ A entrega utiliza **dados 100% sintéticos**, gerados por script Python reproduz
 ## Acesso à entrega
 
 - **Aplicação publicada (HostGator):** https://lorennunesdesousa1797420712557.1900073.meusitehostgator.com.br/web/
-- **Código-fonte:** [Cole o link do repositório no GitHub]
+- **Código-fonte:** https://github.com/NyxByte401/termometro-cibercrime
 
 ## Versão entregue
 
-**Identificação da versão:** [Cole o link exato do commit entregue no GitHub]
+**Identificação da versão:** Consulte o histórico de commits do repositório (o link exato do commit final foi enviado no e-mail de submissão).
 
 Esta versão corresponde exatamente à aplicação publicada na HostGator e aos documentos entregues no primeiro e-mail de submissão. O repositório e a aplicação serão preservados sem alterações e mantidos acessíveis à organização de 21 a 25/12/2026, inclusive.
 
